@@ -1,0 +1,91 @@
+﻿@page "/task"
+
+<div class="container mt-5">
+    <h2 class="text-center text-primary fw-bold mb-4">📝 Task Manager</h2>
+
+    <!-- Add Task Input -->
+    <EditForm Model="@newTask" OnValidSubmit="@AddTask">
+        <div class="row justify-content-center mb-3">
+            <div class="col-md-6">
+                <InputText @bind-Value="newTask.Title"
+                           class="form-control form-control-lg text-center"
+                           placeholder="Enter a new task..." />
+            </div>
+            <div class="col-md-2 text-center">
+                <button type="submit" class="btn btn-success btn-lg w-100">
+                    ➕ Add Task
+                </button>
+            </div>
+        </div>
+    </EditForm>
+
+    <hr />
+
+    <!-- Display All Tasks -->
+    @if (tasks.Count == 0)
+    {
+        <p class="text-center text-muted mt-4">
+            No tasks added yet. Start by adding your first one! 😄
+        </p>
+    }
+    else
+    {
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-8">
+                <ul class="list-group shadow-lg">
+                    @foreach (var task in tasks)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@task.Title</span>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="@(() => RemoveTask(task.Id))">
+                                🗑 Remove
+                            </button>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    // Model for a Task
+    public class TaskItem
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+    }
+
+    // List to store all tasks
+    private List<TaskItem> tasks = new();
+
+    // Temporary object for new input
+    private TaskItem newTask = new();
+
+    // Add new task
+    private void AddTask()
+    {
+        if (string.IsNullOrWhiteSpace(newTask.Title))
+            return;
+
+        var taskToAdd = new TaskItem
+        {
+            Id = tasks.Count + 1,
+            Title = newTask.Title
+        };
+
+        tasks.Add(taskToAdd);
+        newTask = new(); // reset input field
+    }
+
+    // Remove a task
+    private void RemoveTask(int id)
+    {
+        var taskToRemove = tasks.FirstOrDefault(t => t.Id == id);
+        if (taskToRemove != null)
+        {
+            tasks.Remove(taskToRemove);
+        }
+    }
+}

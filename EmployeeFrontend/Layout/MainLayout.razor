@@ -1,0 +1,40 @@
+﻿@inherits LayoutComponentBase
+
+<div class="page bg-light">
+    <div class="sidebar bg-primary text-white">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-bar bg-dark text-white p-3 shadow-sm">
+            <h4>Employee Management System 👨‍💼  </h4>
+        </div>
+        <article class="content p-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<style>
+    .page {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        height: 100vh;
+    }
+
+    .sidebar {
+        background: linear-gradient(180deg, #004e92, #000428);
+        color: white;
+        padding: 20px;
+    }
+
+    .top-bar {
+        border-bottom: 3px solid #007bff;
+    }
+
+    .content {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        margin: 10px;
+    }
+</style>

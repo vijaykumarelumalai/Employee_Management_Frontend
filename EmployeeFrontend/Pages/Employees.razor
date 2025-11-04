@@ -1,0 +1,164 @@
+﻿@page "/employees"
+
+<h3 class="text-center text-primary mb-4 fw-bold">👥 Employee Directory</h3>
+
+<div class="row">
+    @foreach (var e in employees)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-dark">@e.Name</h5>
+                    <p class="card-text text-muted">
+                        <b>Email:</b> @e.Email <br />
+                        <b>Department:</b> @e.Department
+                    </p>
+
+                    <!-- Display tasks for this employee -->
+                    @if (e.Tasks.Count > 0)
+                    {
+                        <ul class="list-group list-group-flush mb-2">
+                            @foreach (var task in e.Tasks)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    @task
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            @onclick="@(() => RemoveTask(e, task))">
+                                        🗑
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-2">No tasks assigned yet.</p>
+                    }
+
+                    <!-- Add Task input (only visible when toggled) -->
+                    @if (e.IsAddingTask)
+                    {
+                        <div class="input-group mt-2">
+                            <input type="text" class="form-control" placeholder="Enter task..."
+                                   @bind="e.NewTask" @bind:event="oninput" />
+                            <button class="btn btn-success" @onclick="@(() => AddTask(e))">Add</button>
+                        </div>
+                    }
+                </div>
+
+                <!-- Footer Buttons -->
+                <div class="card-footer d-flex justify-content-between">
+                    <button class="btn btn-sm btn-outline-primary" @onclick="@(() => ToggleAddTask(e))">
+                        ➕ Add Task
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="@(() => RemoveEmployee(e.Id))">
+                        ❌ Remove
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<hr />
+
+<!-- Add New Employee Section -->
+<div class="mt-5 text-center">
+    <h4 class="text-success mb-4" style="letter-spacing: 1px;">
+        <span style="color: purple; font-size: 1.5rem;">➕</span> Add New Employee
+    </h4>
+
+    <EditForm Model="newEmployee" OnValidSubmit="AddEmployee">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="row justify-content-center mt-3">
+            <div class="col-md-3 mb-2">
+                <InputText @bind-Value="newEmployee.Name" class="form-control text-center" placeholder="Enter Name" />
+            </div>
+            <div class="col-md-3 mb-2">
+                <InputText @bind-Value="newEmployee.Email" class="form-control text-center" placeholder="Enter Email" />
+            </div>
+            <div class="col-md-3 mb-2">
+                <InputText @bind-Value="newEmployee.Department" class="form-control text-center" placeholder="Enter Department" />
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success btn-lg px-5 shadow">Add Employee</button>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    // Employee class with tasks
+    public class Employee
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Department { get; set; } = "";
+        public List<string> Tasks { get; set; } = new();
+        public string NewTask { get; set; } = "";
+        public bool IsAddingTask { get; set; } = false;
+    }
+
+    // Employee data
+    private List<Employee> employees = new()
+    {
+        new Employee { Id = 1, Name = "Vijay", Email = "vijay@company.com", Department = "HR" },
+        new Employee { Id = 2, Name = "Bob", Email = "bob@company.com", Department = "IT" },
+        new Employee { Id = 3, Name = "Alice", Email = "alice@company.com", Department = "Finance" }
+    };
+
+    private Employee newEmployee = new();
+
+    private void AddEmployee()
+    {
+        if (string.IsNullOrWhiteSpace(newEmployee.Name)) return;
+
+        newEmployee.Id = employees.Count + 1;
+        employees.Add(new Employee
+        {
+            Id = newEmployee.Id,
+            Name = newEmployee.Name,
+            Email = newEmployee.Email,
+            Department = newEmployee.Department
+        });
+
+        newEmployee = new();
+    }
+
+    private void RemoveEmployee(int id)
+    {
+        var emp = employees.FirstOrDefault(e => e.Id == id);
+        if (emp != null)
+        {
+            employees.Remove(emp);
+        }
+    }
+
+    // Toggle the task input visibility for a specific employee
+    private void ToggleAddTask(Employee employee)
+    {
+        employee.IsAddingTask = !employee.IsAddingTask;
+        employee.NewTask = "";
+    }
+
+    // Add a new task to an employee
+    private void AddTask(Employee employee)
+    {
+        if (!string.IsNullOrWhiteSpace(employee.NewTask))
+        {
+            employee.Tasks.Add(employee.NewTask);
+            employee.NewTask = "";
+            employee.IsAddingTask = false;
+        }
+    }
+
+    // Remove a specific task from an employee
+    private void RemoveTask(Employee employee, string task)
+    {
+        employee.Tasks.Remove(task);
+    }
+}
